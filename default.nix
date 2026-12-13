@@ -115,6 +115,8 @@ buildFHSEnv {
       libpng
       expat
       util-linux # libuuid
+      sqlite # game settings/track DB; without it the game hangs on the logo
+      espeak-ng # voice announcements (RTVoice calls `espeak`)
     ];
 
   runScript = start;
