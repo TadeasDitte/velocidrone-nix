@@ -37,7 +37,7 @@ nix run github:TadeasDitte/velocidrone-nix
 
 ```nix
 {
-  inputs.velocidrone.url = "github:TadeasDitte/velocidrone-nix";
+  inputs.velocidrone.url = "github:TadeasDitte/velocidrone-nix/main";
   inputs.velocidrone.inputs.nixpkgs.follows = "nixpkgs";
 
   outputs = { nixpkgs, velocidrone, ... }: {
@@ -59,7 +59,16 @@ nix run github:TadeasDitte/velocidrone-nix
 You can also use `velocidrone.overlays.default` and add `pkgs.velocidrone`.
 With the overlay, your config has to allow the unfree package
 (`nixpkgs.config.allowUnfree = true;`, or an `allowUnfreePredicate` that
-allows `velocidrone`, `Launcher` and `launcher.dat`).
+allows `velocidrone`, `Launcher` and `launcher.dat`). The
+`packages.x86_64-linux.*` outputs need none of that, because this flake sets
+the predicate itself.
+
+There is no NixOS module here, so `environment.systemPackages` is the whole
+install — unlike a Wine-based package, VelociDrone needs no 32-bit driver set
+or raised `nofile` limit. Naming the branch in the URL does not mean you track
+it: the input is pinned in your `flake.lock`. Update it deliberately with
+`nix flake update velocidrone`, and remember that each machine still needs
+`Launcher` and `launcher.dat` added to its store as in step 1.
 
 ### Without flakes
 

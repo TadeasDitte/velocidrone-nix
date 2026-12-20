@@ -46,13 +46,13 @@ let
     dir="''${VELOCIDRONE_HOME:-''${XDG_DATA_HOME:-$HOME/.local/share}/velocidrone}"
     mkdir -p "$dir"
 
-    # Reinstall the launcher only when the packaged one changes, so the
-    # launcher's own self-updates aren't undone on every start.
     stamp="$dir/.nix-launcher"
-    if [ ! -x "$dir/Launcher" ] || [ "$(cat "$stamp" 2>/dev/null)" != "${launcher}" ]; then
+    want="${launcher} ${launcherDat}"
+    if [ ! -x "$dir/Launcher" ] || [ ! -f "$dir/launcher.dat" ] ||
+      [ "$(cat "$stamp" 2>/dev/null)" != "$want" ]; then
       install -m755 ${launcher} "$dir/Launcher"
       install -m644 ${launcherDat} "$dir/launcher.dat"
-      echo "${launcher}" > "$stamp"
+      printf '%s\n' "$want" >"$stamp"
     fi
 
     cd "$dir"
@@ -63,7 +63,8 @@ let
     name = pname;
     desktopName = "VelociDrone";
     comment = "FPV drone racing simulator";
-    exec = pname;
+    exec = "@bin@";
+    tryExec = "@bin@";
     icon = "applications-games";
     categories = [ "Game" "Simulation" ];
   };
@@ -122,8 +123,11 @@ buildFHSEnv {
   runScript = start;
 
   extraInstallCommands = ''
-    install -Dm444 ${desktopItem}/share/applications/${pname}.desktop \
-      $out/share/applications/${pname}.desktop
+    mkdir -p "$out/share/applications"
+    substitute ${desktopItem}/share/applications/${pname}.desktop \
+      "$out/share/applications/${pname}.desktop" \
+      --subst-var-by bin "$out/bin/${pname}"
+    chmod 444 "$out/share/applications/${pname}.desktop"
   '';
 
   meta = {

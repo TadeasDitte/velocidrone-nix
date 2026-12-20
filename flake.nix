@@ -22,5 +22,23 @@
       overlays.default = final: prev: {
         velocidrone = final.callPackage ./default.nix { };
       };
+
+      checks.${system} = {
+        package = self.packages.${system}.velocidrone;
+
+        desktop-file =
+          pkgs.runCommand "velocidrone-desktop-file"
+            {
+              nativeBuildInputs = [ pkgs.desktop-file-utils ];
+              velocidrone = self.packages.${system}.velocidrone;
+            }
+            ''
+              entry="$velocidrone/share/applications/velocidrone.desktop"
+              desktop-file-validate "$entry"
+              grep -q "^Exec=$velocidrone/bin/velocidrone$" "$entry"
+              grep -q "^TryExec=$velocidrone/bin/velocidrone$" "$entry"
+              touch $out
+            '';
+      };
     };
 }
